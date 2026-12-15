@@ -74,6 +74,8 @@ if __name__ == "__main__":
 - **Decorator-first** — examples live next to the command, not buried in docstrings or epilog strings
 - **Template variables** — `{placeholders}` resolved from per-example kwargs, app-level defaults, `sys.argv`, or Click parameter defaults → [details](docs/template-variables.md)
 - **Per-app config** — each `Typer()` instance gets its own panel title, style theme, and variable defaults → [details](docs/configuration.md)
+- **One global config** — `install(app)` with no config follows `configure()`, read at render time, so sub-apps that install themselves at import time still obey it
+- **Copy-pasteable examples** — `command_prompt=""` drops the `$ `; `command_style`, `heading_prefix` and `command_indent` mark the command when colour is unavailable
 - **Docs generation** — export all examples to Markdown or reStructuredText for CI doc pipelines → [API](docs/api.md)
 - **Chain-safe** — composes with `rich-click` and any other `rich_format_help` patch without clobbering
 - **Graceful degradation** — if `rich` is absent, `install()` returns silently with no error

@@ -10,11 +10,13 @@ from typer_examples import ExamplesConfig
 ExamplesConfig(
     panel_title="Examples",      # Panel header text
     heading_style="bold",        # Rich style applied to the example description line
+    heading_prefix="",           # Printed before each description, e.g. "▸ "
     detail_style="dim",          # Rich style applied to the optional detail line
     syntax_theme="ansi_dark",    # Pygments theme used for shell syntax highlighting
     syntax_highlight=True,       # Whether to syntax-highlight the code line at all
     command_prompt="$ ",         # Printed before the command; "" makes the line pasteable
     command_style=None,          # Rich style for the whole command line; None = unstyled
+    command_indent=0,            # Extra spaces before the command line, as padding
     show_command_prefix=True,    # Prepend the command NAME (ctx.command_path), not the prompt
     panel_border_style=None,     # None = inherit Typer's own border style at render time
     panel_padding=None,          # None = inherit Typer's own panel padding
@@ -45,6 +47,30 @@ theme colour, everything else picks up your style.
 `show_command_prefix` controls the command **name**, not the prompt. With it `False`, an example
 coded as `staging --tag 1.4.2` renders without `myapp deploy` in front of it.
 
+### `heading_prefix` and `command_indent`
+
+Consoles where colour is disabled (`NO_COLOR`, dumb terminals) still render bold and dim, but every
+colour is dropped — so a colour-based marker disappears. These two fields mark an example by shape
+instead:
+
+```python
+ExamplesConfig(heading_prefix="▸ ", command_indent=3, command_prompt="")
+```
+
+```
+╭─ Examples ───────────────────────────────────────────────╮
+│ ▸ Create a bench with Frappe only                        │
+│    fmx create mybench                                    │
+│                                                          │
+│ ▸ Add a site to a bench that already exists              │
+│ The bench and its other sites are untouched.             │
+│    fmx create mybench/b.example.com                      │
+╰──────────────────────────────────────────────────────────╯
+```
+
+`command_indent` is Rich padding, not spaces inside the command string, so the command still copies
+as exactly itself. The detail line stays flush with the description.
+
 ### `vars`
 
 A dict mapping placeholder names to values. Values can be plain strings or **callables** — the callable receives the Click `Context` and is called once per `--help` invocation:
@@ -70,7 +96,9 @@ configure(ExamplesConfig(
 ))
 ```
 
-Call `configure()` once at application startup, before any `--help` is rendered. All apps that were `install()`-ed without an explicit config will use it.
+Call order does not matter: `install(app)` with no config follows the global one, which is read at
+render time. Sub-apps that call `install(their_app)` in their own module at import time still pick
+up a `configure()` that runs later. Only `install(app, config=...)` opts an app out of the global.
 
 ## Per-app config
 

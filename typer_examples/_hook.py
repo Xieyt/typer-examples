@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import weakref
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 if TYPE_CHECKING:
     import click
@@ -26,7 +26,7 @@ def set_config(cfg: ExamplesConfig) -> None:
     _config = cfg
 
 
-def register_app(app: Any, cfg: ExamplesConfig) -> None:
+def register_app(app: Any, cfg: Optional[ExamplesConfig]) -> None:
     _app_config_map[app] = cfg
 
 
@@ -37,7 +37,7 @@ def _get_config_for_callback(callback: Any) -> ExamplesConfig:
 
     for app, cfg in list(_app_config_map.items()):
         if _app_directly_has_callback(app, original):
-            return cfg
+            return cfg if cfg is not None else _config
     return _config
 
 

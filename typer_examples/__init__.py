@@ -42,8 +42,9 @@ def example(
 
 
 def install(app: _typer.Typer, config: Optional[ExamplesConfig] = None) -> None:
-    cfg = config or ExamplesConfig()
-    register_app(app, cfg)
+    # No config means "follow the global one", resolved at render time, so a later
+    # configure() call still reaches apps that were installed before it ran.
+    register_app(app, config)
     install_hook()
 
 

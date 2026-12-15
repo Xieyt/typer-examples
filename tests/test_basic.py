@@ -89,12 +89,25 @@ class TestInstallHook:
         install(app, config=cfg)
         assert _app_config_map[app].panel_title == "Custom"
 
-    def test_install_default_config_when_none_given(self):
-        from typer_examples._hook import _app_config_map
-
+    def test_configure_reaches_apps_installed_without_config(self):
+        # install(app) must follow the global config, even when configure() runs later:
+        # sub-apps that install() themselves at import time would otherwise pin defaults.
         app = _fresh_app()
         install(app)
-        assert _app_config_map[app].panel_title == "Examples"
+
+        @app.command()
+        @example("Say hello", "greet --name Alice")
+        def greet():
+            pass
+
+        try:
+            configure(ExamplesConfig(panel_title="Global Docs", command_prompt=""))
+            result = runner.invoke(app, ["greet", "--help"])
+        finally:
+            configure(ExamplesConfig())
+
+        assert "Global Docs" in result.output
+        assert _panel_line(result.output, "--name") == "greet greet --name Alice"
 
 
 class TestSafeFormatMap:
@@ -241,6 +254,31 @@ class TestHelpRendering:
 
         result = runner.invoke(app, ["deploy", "--help"])
         assert _panel_line(result.output, "myapp deploy") == "myapp deploy staging --tag 1.4.2"
+
+    def test_command_indent_stays_outside_the_copied_text(self):
+        app = _fresh_app()
+        install(
+            app,
+            config=ExamplesConfig(
+                command_prompt="",
+                show_command_prefix=False,
+                command_indent=3,
+                heading_prefix="▸ ",
+            ),
+        )
+
+        @app.command()
+        @example("Deploy to staging", "myapp deploy staging --tag 1.4.2")
+        def deploy():
+            pass
+
+        result = runner.invoke(app, ["deploy", "--help"])
+        assert _panel_line(result.output, "myapp deploy") == "myapp deploy staging --tag 1.4.2"
+        assert _panel_line(result.output, "Deploy to staging") == "▸ Deploy to staging"
+        # The indent is padding: the row keeps the panel's own 1-space pad, then 3 more.
+        rows = _ANSI_RE.sub("", result.output).splitlines()
+        command_row = [ln for ln in rows if "myapp deploy" in ln][0]
+        assert command_row.startswith("│" + " " * 4 + "myapp deploy")
 
     def test_default_command_prompt_keeps_shell_prompt(self):
         app = _fresh_app()

@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     import click
 
 from rich.console import Group
+from rich.padding import Padding
 from rich.panel import Panel
 from rich.styled import Styled
 from rich.syntax import Syntax
@@ -46,7 +47,7 @@ def print_examples_panel(
         code = _build_code(ex.code, obj, ctx, merged_vars, config)
         detail = safe_format_map(ex.detail, merged_vars) if ex.detail else None
 
-        parts: list = [Text(desc, style=config.heading_style)]
+        parts: list = [Text(f"{config.heading_prefix}{desc}", style=config.heading_style)]
 
         if detail:
             parts.append(Text(detail, style=config.detail_style))
@@ -54,7 +55,7 @@ def print_examples_panel(
         line = f"{config.command_prompt}{code}"
 
         if config.syntax_highlight:
-            rendered = Syntax(
+            rendered: object = Syntax(
                 line,
                 "bash",
                 theme=config.syntax_theme,
@@ -62,9 +63,16 @@ def print_examples_panel(
             )
             # Bash highlighting leaves a bare `app sub --flag` entirely uncoloured, so an
             # explicit command style is the only thing that can mark the line.
-            parts.append(Styled(rendered, config.command_style) if config.command_style else rendered)
+            if config.command_style:
+                rendered = Styled(rendered, config.command_style)
         else:
-            parts.append(Text(line, style=config.command_style or ""))
+            rendered = Text(line, style=config.command_style or "")
+
+        if config.command_indent:
+            # Padding, not spaces in the string: the command must still copy verbatim.
+            rendered = Padding(rendered, (0, 0, 0, config.command_indent))
+
+        parts.append(rendered)
 
         rows.append(Group(*parts))
 

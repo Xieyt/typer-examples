@@ -73,6 +73,8 @@ class ExamplesConfig:
     syntax_highlight: bool = True
     command_prompt: str = "$ "
     command_style: Optional[str] = None
+    command_indent: int = 0
+    heading_prefix: str = ""
     show_command_prefix: bool = True
     panel_border_style: Optional[str] = None
     panel_padding: Optional[tuple] = None
@@ -84,11 +86,13 @@ class ExamplesConfig:
 |-------|---------|-------------|
 | `panel_title` | `"Examples"` | Panel header text. |
 | `heading_style` | `"bold"` | Rich style for the example description line. |
+| `heading_prefix` | `""` | Printed before each description, e.g. `"▸ "`. Marks where an example starts without relying on colour. |
 | `detail_style` | `"dim"` | Rich style for the optional detail line. |
 | `syntax_theme` | `"ansi_dark"` | Pygments theme for shell syntax highlighting. |
 | `syntax_highlight` | `True` | Whether to syntax-highlight the code line. |
 | `command_prompt` | `"$ "` | Text printed before the command. `""` makes the line copy-pasteable. |
 | `command_style` | `None` | Rich style for the whole command line (e.g. `"bold cyan"`). `None` = no style beyond syntax highlighting, which leaves a plain command uncoloured. |
+| `command_indent` | `0` | Extra spaces before the command line, added as padding rather than as text, so the line still copies as exactly the command. |
 | `show_command_prefix` | `True` | Prepend the command **name** `ctx.command_path` before the code string (e.g. `myapp deploy`). Not the prompt — see `command_prompt`. |
 | `panel_border_style` | `None` | Border style. `None` = auto-match Typer's own border style at render time. |
 | `panel_padding` | `None` | Panel padding. `None` = auto-match Typer's own padding. |

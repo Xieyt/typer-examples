@@ -43,6 +43,11 @@ class ExamplesConfig:
                              Bash highlighting colours quoted strings and numbers only, so a
                              plain ``app sub --flag`` line renders with no colour at all; set
                              this when the command should stand out from its description.
+        command_indent:      Extra spaces before the command line, added as padding rather
+                             than as part of the command text, so the line still copies as
+                             exactly the command.
+        heading_prefix:      Printed before each example's description, e.g. ``"▸ "``. Marks
+                             where an example starts without relying on colour.
         show_command_prefix: Whether to prepend the COMMAND NAME (``ctx.command_path``, e.g.
                              ``myapp deploy``) to each example's code string. This has nothing
                              to do with the ``"$ "`` prompt -- that is ``command_prompt``.
@@ -53,10 +58,12 @@ class ExamplesConfig:
     panel_padding: Optional[Tuple[Any, ...]] = None
     title_align: Optional[str] = None
     heading_style: str = "bold"
+    heading_prefix: str = ""
     detail_style: str = "dim"
     syntax_theme: str = "ansi_dark"
     syntax_highlight: bool = True
     command_prompt: str = "$ "
     command_style: Optional[str] = None
+    command_indent: int = 0
     show_command_prefix: bool = True
     vars: Dict[str, VarValue] = field(default_factory=dict)
