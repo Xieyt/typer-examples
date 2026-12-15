@@ -31,6 +31,49 @@ jobs:
       - name: Run tests
         run: uv run pytest tests/ -v
 
+  vendored-click:
+    name: Render without standalone click (typer 0.29)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+
+      - uses: astral-sh/setup-uv@v8.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install typer 0.29 and the package, without click
+        run: |
+          uv venv
+          uv pip install "typer>=0.29,<0.30" .
+          # Consumers on typer >= 0.17 have no standalone click at all.
+          uv pip show click && exit 1 || true
+
+      - name: Render a help page and assert click stays unimported
+        run: |
+          cat > /tmp/no_click_smoke.py <<'PY'
+          import sys
+          import typer
+          from typer.testing import CliRunner
+          from typer_examples import ExamplesConfig, example, install
+
+          app = typer.Typer(name="cli")
+          install(app, config=ExamplesConfig(command_prompt="", command_style="bold cyan"))
+
+          @app.command()
+          @example("Deploy to staging", "staging --tag 1.4.2")
+          def deploy():
+              """Deploy."""
+
+          result = CliRunner().invoke(app, ["deploy", "--help"])
+          assert result.exit_code == 0, result.output
+          assert "Examples" in result.output, result.output
+          assert "deploy staging --tag 1.4.2" in result.output, result.output
+          assert "$" not in result.output, result.output
+          assert "click" not in sys.modules, "typer_examples imported standalone click"
+          print("ok on typer", typer.__version__)
+          PY
+          uv run python /tmp/no_click_smoke.py
+
   changelog:
     name: Update changelog
     runs-on: ubuntu-latest

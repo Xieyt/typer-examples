@@ -29,9 +29,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
-    "typer[all]>=0.9.0",
     # tests construct click Command/Argument/Group objects directly; the library
-    # itself works without click (typer >= 0.17 vendors its own fork).
+    # itself never imports click at runtime (typer >= 0.17 vendors its own fork,
+    # and the no-click CI job proves the rendering path works without it).
     "click>=8.0",
     "git-cliff>=2.6",
 ]
