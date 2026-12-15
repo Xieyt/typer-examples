@@ -49,6 +49,10 @@ jobs:
           uv pip show click && exit 1 || true
 
       - name: Render a help page and assert click stays unimported
+        env:
+          # Rich emits colour under Actions; plain text keeps the assertions readable.
+          NO_COLOR: "1"
+          TERM: dumb
         run: |
           cat > /tmp/no_click_smoke.py <<'PY'
           import sys
