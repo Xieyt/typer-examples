@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import typer
 import typer.rich_utils as ut
 from typer.testing import CliRunner
@@ -11,14 +13,18 @@ from typer_examples.docs import to_markdown, to_rst
 
 runner = CliRunner()
 
+# Rich colours its output when the runner thinks it is on a terminal (CI does).
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
 
 def _fresh_app() -> typer.Typer:
     return typer.Typer(name="cli")
 
 
 def _panel_line(output: str, needle: str) -> str:
-    """Return the single panel row containing `needle`, stripped of borders and padding."""
-    matches = [ln for ln in output.splitlines() if needle in ln]
+    """Return the single panel row containing `needle`, stripped of colour, borders and padding."""
+    plain = _ANSI_RE.sub("", output)
+    matches = [ln for ln in plain.splitlines() if needle in ln]
     assert len(matches) == 1, f"expected one line with {needle!r}, got {matches!r}"
     return matches[0].strip("│").strip()
 
