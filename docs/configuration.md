@@ -13,7 +13,9 @@ ExamplesConfig(
     detail_style="dim",          # Rich style applied to the optional detail line
     syntax_theme="ansi_dark",    # Pygments theme used for shell syntax highlighting
     syntax_highlight=True,       # Whether to syntax-highlight the code line at all
-    show_command_prefix=True,    # Prepend ctx.command_path before the code string
+    command_prompt="$ ",         # Printed before the command; "" makes the line pasteable
+    command_style=None,          # Rich style for the whole command line; None = unstyled
+    show_command_prefix=True,    # Prepend the command NAME (ctx.command_path), not the prompt
     panel_border_style=None,     # None = inherit Typer's own border style at render time
     panel_padding=None,          # None = inherit Typer's own panel padding
     title_align=None,            # None = inherit Typer's own title alignment
@@ -22,6 +24,26 @@ ExamplesConfig(
 ```
 
 Fields set to `None` are read from `typer.rich_utils` at render time, so they automatically match whatever version of Typer (and any Rich theme) is installed.
+
+### `command_prompt` and `command_style`
+
+`command_prompt` is the text printed immediately before the command. The default `"$ "` marks the
+line as a shell invocation; set it to `""` when readers are expected to copy the line and paste it
+into a shell as it stands.
+
+Bash syntax highlighting only colours quoted strings and numbers, so a plain `myapp deploy --tag x`
+line renders with no colour at all — quieter than its own bold description. If you drop the prompt,
+set `command_style` so the line still reads as a command:
+
+```python
+ExamplesConfig(command_prompt="", command_style="bold cyan")
+```
+
+`command_style` applies underneath the syntax colours: highlighted strings and numbers keep their
+theme colour, everything else picks up your style.
+
+`show_command_prefix` controls the command **name**, not the prompt. With it `False`, an example
+coded as `staging --tag 1.4.2` renders without `myapp deploy` in front of it.
 
 ### `vars`
 

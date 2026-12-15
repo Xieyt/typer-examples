@@ -95,7 +95,7 @@ Once the config is resolved, `_render_examples` hands off to `print_examples_pan
    - `safe_format_map(ex.detail, merged_vars)` → optional detail line
    - `_build_code(ex.code, ...)` → resolves the command string and optionally prepends `ctx.command_path` if `show_command_prefix=True`
 
-4. **Syntax highlight** — if `config.syntax_highlight=True`, the command string is wrapped in a `rich.syntax.Syntax` block with `language="bash"` and `background_color="default"` (inherits terminal background)
+4. **Prompt and highlight** — the command line is `config.command_prompt + code` (default `"$ "`, `""` for a pasteable line). If `config.syntax_highlight=True` it is wrapped in a `rich.syntax.Syntax` block with `language="bash"` and `background_color="default"` (inherits terminal background). Bash highlighting only colours quoted strings and numbers, so a plain command stays uncoloured unless `config.command_style` is set — that style is applied under the syntax colours via `rich.styled.Styled`
 
 5. **Print panel** — all rows are grouped into a `rich.panel.Panel` with title, border style, padding, and alignment taken from `ExamplesConfig` (falling back to Typer's own style constants when `None`)
 

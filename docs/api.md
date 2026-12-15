@@ -71,6 +71,8 @@ class ExamplesConfig:
     detail_style: str = "dim"
     syntax_theme: str = "ansi_dark"
     syntax_highlight: bool = True
+    command_prompt: str = "$ "
+    command_style: Optional[str] = None
     show_command_prefix: bool = True
     panel_border_style: Optional[str] = None
     panel_padding: Optional[tuple] = None
@@ -85,7 +87,9 @@ class ExamplesConfig:
 | `detail_style` | `"dim"` | Rich style for the optional detail line. |
 | `syntax_theme` | `"ansi_dark"` | Pygments theme for shell syntax highlighting. |
 | `syntax_highlight` | `True` | Whether to syntax-highlight the code line. |
-| `show_command_prefix` | `True` | Prepend `ctx.command_path` before the code string (e.g. `myapp deploy`). |
+| `command_prompt` | `"$ "` | Text printed before the command. `""` makes the line copy-pasteable. |
+| `command_style` | `None` | Rich style for the whole command line (e.g. `"bold cyan"`). `None` = no style beyond syntax highlighting, which leaves a plain command uncoloured. |
+| `show_command_prefix` | `True` | Prepend the command **name** `ctx.command_path` before the code string (e.g. `myapp deploy`). Not the prompt — see `command_prompt`. |
 | `panel_border_style` | `None` | Border style. `None` = auto-match Typer's own border style at render time. |
 | `panel_padding` | `None` | Panel padding. `None` = auto-match Typer's own padding. |
 | `title_align` | `None` | Panel title alignment. `None` = auto-match Typer's own alignment. |

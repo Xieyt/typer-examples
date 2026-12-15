@@ -16,6 +16,13 @@ def _fresh_app() -> typer.Typer:
     return typer.Typer(name="cli")
 
 
+def _panel_line(output: str, needle: str) -> str:
+    """Return the single panel row containing `needle`, stripped of borders and padding."""
+    matches = [ln for ln in output.splitlines() if needle in ln]
+    assert len(matches) == 1, f"expected one line with {needle!r}, got {matches!r}"
+    return matches[0].strip("│").strip()
+
+
 class TestExampleDecorator:
     def test_attaches_examples_to_function(self):
         @example("Do a thing", "cli thing")
@@ -216,6 +223,30 @@ class TestHelpRendering:
 
         result = runner.invoke(app, ["greet", "--help"])
         assert "App Docs" in result.output
+
+    def test_empty_command_prompt_renders_pasteable_line(self):
+        app = _fresh_app()
+        install(app, config=ExamplesConfig(command_prompt="", show_command_prefix=False))
+
+        @app.command()
+        @example("Deploy to staging", "myapp deploy staging --tag 1.4.2")
+        def deploy():
+            pass
+
+        result = runner.invoke(app, ["deploy", "--help"])
+        assert _panel_line(result.output, "myapp deploy") == "myapp deploy staging --tag 1.4.2"
+
+    def test_default_command_prompt_keeps_shell_prompt(self):
+        app = _fresh_app()
+        install(app)
+
+        @app.command()
+        @example("Deploy to staging", "staging --tag 1.4.2")
+        def deploy():
+            pass
+
+        result = runner.invoke(app, ["deploy", "--help"])
+        assert _panel_line(result.output, "--tag") == "$ deploy staging --tag 1.4.2"
 
     def test_two_apps_use_independent_configs(self):
         app_a = _fresh_app()

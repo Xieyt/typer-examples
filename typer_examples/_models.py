@@ -33,6 +33,19 @@ class ExamplesConfig:
 
     Style fields that are ``None`` are auto-matched to the values Typer itself uses
     (read from ``typer.rich_utils`` at render time).
+
+    Attributes that affect the command line itself:
+        command_prompt:      Printed immediately before the command. The default ``"$ "``
+                             marks the line as a shell invocation; set it to ``""`` to make
+                             the line copy-pasteable verbatim.
+        command_style:       Rich style applied to the whole command line (e.g. ``"bold"``).
+                             ``None`` leaves the line unstyled apart from syntax highlighting.
+                             Bash highlighting colours quoted strings and numbers only, so a
+                             plain ``app sub --flag`` line renders with no colour at all; set
+                             this when the command should stand out from its description.
+        show_command_prefix: Whether to prepend the COMMAND NAME (``ctx.command_path``, e.g.
+                             ``myapp deploy``) to each example's code string. This has nothing
+                             to do with the ``"$ "`` prompt -- that is ``command_prompt``.
     """
 
     panel_title: str = "Examples"
@@ -43,5 +56,7 @@ class ExamplesConfig:
     detail_style: str = "dim"
     syntax_theme: str = "ansi_dark"
     syntax_highlight: bool = True
+    command_prompt: str = "$ "
+    command_style: Optional[str] = None
     show_command_prefix: bool = True
     vars: Dict[str, VarValue] = field(default_factory=dict)

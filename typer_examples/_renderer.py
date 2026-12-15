@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 from rich.console import Group
 from rich.panel import Panel
+from rich.styled import Styled
 from rich.syntax import Syntax
 from rich.text import Text
 
@@ -50,17 +51,20 @@ def print_examples_panel(
         if detail:
             parts.append(Text(detail, style=config.detail_style))
 
+        line = f"{config.command_prompt}{code}"
+
         if config.syntax_highlight:
-            parts.append(
-                Syntax(
-                    f"$ {code}",
-                    "bash",
-                    theme=config.syntax_theme,
-                    background_color="default",
-                )
+            rendered = Syntax(
+                line,
+                "bash",
+                theme=config.syntax_theme,
+                background_color="default",
             )
+            # Bash highlighting leaves a bare `app sub --flag` entirely uncoloured, so an
+            # explicit command style is the only thing that can mark the line.
+            parts.append(Styled(rendered, config.command_style) if config.command_style else rendered)
         else:
-            parts.append(Text(f"$ {code}"))
+            parts.append(Text(line, style=config.command_style or ""))
 
         rows.append(Group(*parts))
 
